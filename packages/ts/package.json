@@ -1,0 +1,19 @@
+{
+  "name": "@siwna/client",
+  "version": "0.1.0",
+  "description": "Zero-dependency Sign in with New API (SIWNA) client for Node.js, CLI, Desktop, and Web.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

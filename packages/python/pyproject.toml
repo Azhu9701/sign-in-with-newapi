@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "siwna-client"
+version = "0.1.0"
+description = "Zero-dependency Sign in with New API (SIWNA) Python client"
+readme = "../../README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+dependencies = []
