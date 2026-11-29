@@ -83,6 +83,17 @@ PYTHONPATH=packages/python python3 -m unittest discover -s packages/python/tests
 - [x] SPEC v0.2：授权可见性契约、双向撤回（`self_revoke_endpoint`）、撤销实弹验证（`verifyRevocation`）
 - [ ] 发布 npm `@siwna/client` 与 PyPI `siwna-client`
 
+## 赞助 / Sponsors
+
+<a href="https://ai.caileme.top">
+  <img src="assets/sponsors/caileme-banner-github-1200x200-dark.png" alt="采了么" width="600"/>
+</a>
+
+<img src="assets/sponsors/jushen-banner-github-1200x200-dark.png" alt="聚身之家" width="600"/>
+
+- [采了么](https://ai.caileme.top) —— New API 系 AI 中转站，SIWNA 首个生产参考站。
+- **聚身之家**（衢州聚身机器人）—— 机器人采购、选型与供应链服务。
+
 ## License
 
 MIT
