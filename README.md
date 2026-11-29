@@ -1,4 +1,12 @@
+<div align="center">
+
+<img src="assets/banner.png" alt="Sign in with New API" width="720"/>
+
 # Sign in with New API (SIWNA)
+
+[![Release](https://img.shields.io/github/v/release/Azhu9701/sign-in-with-newapi?color=37E3B5&label=%E7%89%88%E6%9C%AC)](https://github.com/Azhu9701/sign-in-with-newapi/releases) [![SPEC v0.2](https://img.shields.io/badge/SPEC-v0.2-37E3B5)](./SPEC.md) [![License: MIT](https://img.shields.io/badge/License-MIT-37E3B5)](./LICENSE) [![参考站](https://img.shields.io/badge/%E5%8F%82%E8%80%83%E7%AB%99-ai.caileme.top-0A0F0E)](https://ai.caileme.top)
+
+</div>
 
 面向 **New API**（及兼容 OpenAI 协议的中转站）的开放应用授权规范与全平台接入套件。
 
@@ -17,11 +25,31 @@
 | 站点改造成本 | 仅限 OpenAI 官方 | **Profile A 零改 New API 核心**即可上线；Profile B 支持标准 PKCE |
 | 生态锁定 | 仅 ChatGPT | 任何 New API / One API 兼容站点通过 `/.well-known/newapi-auth.json` 自动发现 |
 
+## 快速开始
+
+### 站点侧（New API 站长）
+
+把 `server-reference/` 适配层挂到 New API 旁边，配上 `/.well-known/newapi-auth.json` 与 `/siwna/*` 转发即可——零改 New API 核心，详见 [server-reference/README.md](./server-reference/README.md)。
+
+### 客户端侧（应用开发者）
+
+```js
+import { discover, loginWithLoopback, getTokenInfo, verifyRevocation } from '@siwna/client';
+
+const site = await discover('https://ai.caileme.top');
+const { api_key } = await loginWithLoopback(site, { app_name: 'DemoCLI', onAuthorizeUrl: (url) => open(url) });
+const info = await getTokenInfo(site, api_key);   // 剩余额度 / 有效期，展示在设置页
+```
+
+撤销后用 `verifyRevocation()` 实弹校验，当场拿到 401 才算数（SPEC §7.2）。
+
+多端接入片段（鸿蒙 / iOS / Android / 浏览器扩展）见 [PLATFORMS.md](./PLATFORMS.md)。
+
 ## 仓库结构
 
 ```text
 sign-in-with-newapi/
-├── SPEC.md                        # SIWNA v0.1 协议规范草案
+├── SPEC.md                        # SIWNA v0.2 协议规范（可见性契约 + 双向撤回 + 撤销实弹验证）
 ├── PLATFORMS.md                   # 全平台适配指南（7 类终端 + 安全存储约定）
 ├── packages/
 │   ├── ts/                        # @siwna/client 零依赖 TypeScript/Node 客户端（含测试）
@@ -52,6 +80,7 @@ PYTHONPATH=packages/python python3 -m unittest discover -s packages/python/tests
 - [x] 采了么服务端补齐 `/.well-known/newapi-auth.json` 与 `/siwna/token-info`
 - [x] 零依赖 TypeScript / Python 客户端 SDK 与多端示例
 - [x] 落地 Profile B（采了么已上线 OAuth 2.0 + PKCE `S256` 一次性授权码换令牌与 `loopback` 回调）
+- [x] SPEC v0.2：授权可见性契约、双向撤回（`self_revoke_endpoint`）、撤销实弹验证（`verifyRevocation`）
 - [ ] 发布 npm `@siwna/client` 与 PyPI `siwna-client`
 
 ## License
