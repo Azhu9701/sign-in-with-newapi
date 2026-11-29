@@ -51,7 +51,7 @@ PYTHONPATH=packages/python python3 -m unittest discover -s packages/python/tests
 - [x] 起草 SIWNA v0.1 规范与 7 类平台适配矩阵
 - [x] 采了么服务端补齐 `/.well-known/newapi-auth.json` 与 `/siwna/token-info`
 - [x] 零依赖 TypeScript / Python 客户端 SDK 与多端示例
-- [ ] 落地 Profile B（OAuth 2.0 + PKCE `S256` 一次性授权码换令牌服务端实现）
+- [x] 落地 Profile B（采了么已上线 OAuth 2.0 + PKCE `S256` 一次性授权码换令牌与 `loopback` 回调）
 - [ ] 发布 npm `@siwna/client` 与 PyPI `siwna-client`
 
 ## License
