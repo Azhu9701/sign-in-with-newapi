@@ -96,6 +96,27 @@ export async function getTokenInfo(discoveryOrEndpoint, apiKey, { fetchImpl = gl
   return data;
 }
 
+/**
+ * 撤销实弹校验（SPEC §7.2）：用该令牌发一次真实 token_info 请求，
+ * 当场确认是否 401。UI 只有在 revoked === true 时才允许显示「已撤销」。
+ */
+export async function verifyRevocation(discoveryOrEndpoint, apiKey, { timeoutMs = 15000, fetchImpl = globalThis.fetch } = {}) {
+  const endpoint = typeof discoveryOrEndpoint === 'string' ? discoveryOrEndpoint : discoveryOrEndpoint?.token_info_endpoint;
+  if (!endpoint) throw new SiwnaError('站点未提供 token_info_endpoint', { code: 'token_info_unsupported' });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetchImpl(endpoint, {
+      headers: { Authorization: 'Bearer ' + apiKey, Accept: 'application/json', 'Cache-Control': 'no-store' },
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+    return { revoked: res.status === 401, status: res.status };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function loginWithLoopback(discovery, options = {}) {
   const {
     app,

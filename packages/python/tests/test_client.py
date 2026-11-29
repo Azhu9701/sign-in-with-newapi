@@ -7,7 +7,7 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-from siwna import SiwnaError, discover, get_token_info, login_with_loopback
+from siwna import SiwnaError, discover, get_token_info, verify_revocation, login_with_loopback
 
 
 class TestSiwnaPythonClient(unittest.TestCase):
@@ -90,6 +90,14 @@ class TestSiwnaPythonClient(unittest.TestCase):
             with self.assertRaises(SiwnaError) as ctx:
                 get_token_info(doc, "sk-revoked-000000000")
             self.assertEqual(ctx.exception.status, 401)
+
+            # SPEC §7.2 撤销实弹校验：撤销后探测必须当场 401
+            revoked = verify_revocation(doc, "sk-revoked-000000000")
+            self.assertTrue(revoked["revoked"])
+            self.assertEqual(revoked["status"], 401)
+            alive = verify_revocation(doc, mock_key)
+            self.assertFalse(alive["revoked"])
+            self.assertEqual(alive["status"], 200)
         finally:
             srv.shutdown()
             srv.server_close()

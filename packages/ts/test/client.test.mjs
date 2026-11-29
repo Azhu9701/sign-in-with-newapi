@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import crypto from 'node:crypto';
-import { discover, createPkce, buildAuthorizeUrl, getTokenInfo, loginWithLoopback } from '../src/index.mjs';
+import { discover, createPkce, buildAuthorizeUrl, getTokenInfo, verifyRevocation, loginWithLoopback } from '../src/index.mjs';
 
 test('discover + PKCE loopback flow + token_info end-to-end', async () => {
   const issued = new Map();
@@ -86,6 +86,13 @@ test('discover + PKCE loopback flow + token_info end-to-end', async () => {
     assert.equal(info.remaining_quota, 29.5);
 
     await assert.rejects(getTokenInfo(doc, 'sk-revoked-000000000'), e => e.status === 401);
+    // SPEC §7.2 撤销实弹校验：撤销后探测必须当场 401
+    const revoked = await verifyRevocation(doc, 'sk-revoked-000000000');
+    assert.equal(revoked.revoked, true);
+    assert.equal(revoked.status, 401);
+    const alive = await verifyRevocation(doc, mockKey);
+    assert.equal(alive.revoked, false);
+    assert.equal(alive.status, 200);
   } finally {
     provider.close();
   }

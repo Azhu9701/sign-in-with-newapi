@@ -121,6 +121,23 @@ def get_token_info(discovery_or_endpoint: Any, api_key: str, timeout: float = 15
     return _http_json(endpoint, headers={"Authorization": f"Bearer {api_key}"}, timeout=timeout)
 
 
+def verify_revocation(discovery_or_endpoint: Any, api_key: str, timeout: float = 15.0) -> Dict[str, Any]:
+    """撤销实弹校验（SPEC §7.2）：发一次真实 token_info 请求，当场确认是否 401。
+
+    返回 {"revoked": bool, "status": int}。UI 只有在 revoked 为 True 时才允许显示「已撤销」。
+    """
+    endpoint = discovery_or_endpoint if isinstance(discovery_or_endpoint, str) else discovery_or_endpoint.get("token_info_endpoint")
+    if not endpoint:
+        raise SiwnaError("站点未提供 token_info_endpoint", code="token_info_unsupported")
+    try:
+        _http_json(endpoint, headers={"Authorization": f"Bearer {api_key}", "Cache-Control": "no-store"}, timeout=timeout)
+        return {"revoked": False, "status": 200}
+    except SiwnaError as e:
+        if getattr(e, "status", None) == 401:
+            return {"revoked": True, "status": 401}
+        raise
+
+
 def login_with_loopback(
     discovery: Dict[str, Any],
     *,

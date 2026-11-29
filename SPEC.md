@@ -1,4 +1,4 @@
-# Sign in with New API (SIWNA) 规范草案 v0.1
+# Sign in with New API (SIWNA) 规范草案 v0.2
 
 > 状态：**Draft v0.1**（2026-11-29）  
 > 参考实现：采了么（`https://ai.caileme.top`）× QS668 客户端
@@ -38,6 +38,7 @@ GET /.well-known/newapi-auth.json
   "token_endpoint": "https://ai.caileme.top/siwna/token",
   "token_info_endpoint": "https://ai.caileme.top/siwna/token-info",
   "manage_tokens_url": "https://ai.caileme.top/keys",
+  "self_revoke_endpoint": "https://ai.caileme.top/siwna/self-revoke",
   "profiles_supported": ["lite", "pkce"],
   "code_challenge_methods_supported": ["S256"],
   "transports_supported": ["loopback", "deep_link", "web_message", "manual_copy"],
@@ -135,7 +136,7 @@ Content-Type: application/json
 
 ---
 
-## 6. 透明电表：令牌额度与状态查询（可选增强）
+## 6. 透明电表：授权可见性契约
 
 针对 OpenAI SIWC「第三方查额度直接 401（盲盒电表）」的痛点，SIWNA 定义只读令牌自查接口（仅凭该令牌自身鉴权，不暴露用户其他令牌或账单明细）：
 
@@ -162,10 +163,30 @@ Authorization: Bearer sk-...
 ```
 
 > 注：New API 现已内置 `GET /api/usage/token/`，站点可直接包装或映射到 `token_info_endpoint`。
+>
+> **授权可见性（防单向门）**：授权页上填写的额度上限与有效期是**用户的钱**，不能只存在站长后台。站点 **SHOULD** 在签发响应（Profile B 的 exchange 响应）与 `token_info` 中都携带 `remaining_quota` / `expires_at`；客户端在完成授权后 **MUST** 立即调用一次 `token_info` 并把**额度上限、剩余额度、有效期**展示在设置页或关于页（如「剩余 ¥28.45 · 2027-11-29 到期」），并提供进入 `manage_tokens_url` 的入口。只发不看的授权是单向门，不算完成。
 
 ---
 
 ## 7. 撤销与错误语义
+
+### 7.1 双向撤回
+
+撤销入口必须是双向的，站点与客户端各留一条：
+
+1. **站点侧（必填）**：`manage_tokens_url`（密钥管理页）**必须**出现在发现文档中，且页面支持删除/停用任一令牌。客户端 **MUST** 在设置页展示「管理 / 撤销授权」入口，直接打开 `manage_tokens_url`。
+2. **应用内撤回（推荐）**：站点 **SHOULD** 在发现文档中提供 `self_revoke_endpoint`（v0.2 新增，可选字段），允许**仅凭该令牌自身**发起撤回确认。为防令牌泄露后被静默删除，推荐流程：客户端 `POST {self_revoke_endpoint}`（Bearer sk-...）→ 站点返回一个**绑定该令牌、一次性、≤5 分钟有效**的浏览器确认页 → 用户在已登录的浏览器里点确认 → 令牌删除。撤回确认页 **MUST** 复用站点登录态，不得出现任何输入密码的表单。
+3. 客户端 UI **MUST NOT** 在未经验证的情况下宣称「已撤销」——见 7.2。
+
+### 7.2 撤销验证（实弹校验，MUST）
+
+「站点说停了」不等于「真的停了」。撤销操作完成后，客户端 **MUST** 用该令牌发起一次**真实 API 请求**（推荐 `GET token_info_endpoint`，缓存友好且零计费），**当场验证返回 `401`**：
+
+- 收到 `401` → 撤销确认，清除本地密钥，UI 才能显示「已撤销」。
+- 仍返回 `200` → 撤销未生效，**MUST** 提示用户「撤销失败，请稍后在密钥管理页重试」，不得清密钥、不得假装成功。
+- `token_info` 响应 **MUST** 设置 `Cache-Control: no-store`；客户端探测时也应绕过本地 HTTP 缓存，防止陈旧缓存掩盖撤销事实。
+
+SDK 直接提供现成校验：TypeScript `verifyRevocation()` / Python `verify_revocation()`，返回 `{ revoked, status }`，UI 只需根据结果渲染。
 
 | 场景 | HTTP 状态码 | 客户端建议行为 |
 | --- | --- | --- |

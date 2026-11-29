@@ -1,0 +1,64 @@
+{
+  "fps": 30,
+  "voice": "voicestudio:d9afa8eb",
+  "totalFrames": 2835,
+  "totalSeconds": 94.5,
+  "scenes": [
+    {
+      "id": "s01",
+      "startFrame": 10,
+      "durationFrames": 224,
+      "speechSeconds": 6.88,
+      "gapSeconds": 0.6
+    },
+    {
+      "id": "s02",
+      "startFrame": 235,
+      "durationFrames": 394,
+      "speechSeconds": 12.48,
+      "gapSeconds": 0.65
+    },
+    {
+      "id": "s03",
+      "startFrame": 629,
+      "durationFrames": 220,
+      "speechSeconds": 6.64,
+      "gapSeconds": 0.7
+    },
+    {
+      "id": "s04",
+      "startFrame": 849,
+      "durationFrames": 462,
+      "speechSeconds": 14.76,
+      "gapSeconds": 0.65
+    },
+    {
+      "id": "s05",
+      "startFrame": 1311,
+      "durationFrames": 388,
+      "speechSeconds": 12.28,
+      "gapSeconds": 0.65
+    },
+    {
+      "id": "s06",
+      "startFrame": 1699,
+      "durationFrames": 400,
+      "speechSeconds": 12.68,
+      "gapSeconds": 0.65
+    },
+    {
+      "id": "s07",
+      "startFrame": 2099,
+      "durationFrames": 389,
+      "speechSeconds": 12.32,
+      "gapSeconds": 0.65
+    },
+    {
+      "id": "s08",
+      "startFrame": 2488,
+      "durationFrames": 347,
+      "speechSeconds": 10.56,
+      "gapSeconds": 1.0
+    }
+  ]
+}
